@@ -35,11 +35,35 @@ jobs:
       - name: Install Android API 36
         run: sdkmanager "platforms;android-36"
 
-      - name: Set compile SDK
-        run: sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
-
       - name: Resolve packages
         run: flutter pub get
+
+      - name: Set Android compile SDKs
+        run: |
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
+          grep -q 'compileSdk = 36' android/app/build.gradle.kts
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          matches = list((Path(os.environ['PUB_CACHE']) / 'hosted/pub.dev').glob('file_picker-*/android/build.gradle'))
+          if len(matches) != 1:
+              raise SystemExit(f'Expected one file_picker Android Gradle file, found {len(matches)}')
+          path = matches[0]
+          source = path.read_text()
+          patched, count = re.subn(r'(?m)^(\s*compileSdk\s+)34(\s*)$', r'\g<1>36\g<2>', source)
+          if count != 1:
+              raise SystemExit(f'Expected one compileSdk 34 in {path}, replaced {count}')
+          path.write_text(patched)
+          print(f'Raised {path} to compileSdk 36')
+          PY
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
 
       - name: Build ARM64 APK
         run: flutter build apk --release --target-platform android-arm64
