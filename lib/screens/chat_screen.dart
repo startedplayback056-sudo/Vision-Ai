@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/inference/local_ai_service.dart';
+import '../data/repositories/conversation_repository.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({required this.aiService, super.key});
@@ -14,6 +15,9 @@ class ChatScreen extends StatefulWidget {
 class _ChatMessage {
   _ChatMessage(this.text, {required this.isUser});
 
+  factory _ChatMessage.fromRecord(ConversationMessage message) =>
+      _ChatMessage(message.content, isUser: message.role == 'user');
+
   String text;
   final bool isUser;
 }
@@ -23,24 +27,46 @@ class _ChatScreenState extends State<ChatScreen> {
   final _scrollController = ScrollController();
   final _messages = <_ChatMessage>[];
   bool _isGenerating = false;
-  late int _modelVersion;
+  String? _observedConversationId;
 
   @override
   void initState() {
     super.initState();
-    _modelVersion = widget.aiService.modelVersion;
-    widget.aiService.addListener(_onModelChanged);
+    _observedConversationId = widget.aiService.currentConversationId;
+    widget.aiService.addListener(_onServiceChanged);
   }
 
-  void _onModelChanged() {
-    if (_modelVersion == widget.aiService.modelVersion) return;
-    _modelVersion = widget.aiService.modelVersion;
-    if (mounted) setState(_messages.clear);
+  Future<void> _onServiceChanged() async {
+    final id = widget.aiService.currentConversationId;
+    if (id == _observedConversationId) return;
+    _observedConversationId = id;
+    if (id == null) {
+      if (mounted) setState(_messages.clear);
+      return;
+    }
+    late final List<ConversationMessage> saved;
+    try {
+      saved = await widget.aiService.getMessages(id);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Percakapan gagal dibuka: $error')),
+        );
+      }
+      return;
+    }
+    if (!mounted || _observedConversationId != id) return;
+    setState(() {
+      _messages
+        ..clear()
+        ..addAll(saved.map(_ChatMessage.fromRecord));
+    });
+    _scrollToBottom();
   }
 
   @override
   void dispose() {
-    widget.aiService.removeListener(_onModelChanged);
+    widget.aiService.removeListener(_onServiceChanged);
     _input.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -86,7 +112,16 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Vision AI')),
+      appBar: AppBar(
+        title: const Text('Vision AI'),
+        actions: [
+          IconButton(
+            tooltip: 'Percakapan baru',
+            onPressed: _isGenerating ? null : widget.aiService.newConversation,
+            icon: const Icon(Icons.add_comment_outlined),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(

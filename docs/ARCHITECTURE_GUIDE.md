@@ -4,7 +4,7 @@
 
 Vision AI adalah aplikasi Flutter untuk menjalankan model bahasa GGUF secara lokal. Target awal Android ARM64. Chat, metadata model, dan riwayat berada di perangkat; internet hanya diperlukan bila pengguna memilih mengunduh model. Bobot model tidak dibundel ke APK.
 
-Starter ini kini memiliki pemilihan path GGUF lokal dan chat streaming melalui `llamadart`. Riwayat persisten, database, analisis berkas, dan pratinjau kode belum diimplementasikan.
+Starter ini kini memiliki pemilihan path GGUF lokal dan chat streaming melalui `llamadart`, riwayat lokal SQLite, serta pembaca berkas teks/kode terbatas di Workspace. Analisis otomatis, pratinjau kode, pengunduhan katalog, dan penyimpanan file Workspace belum diimplementasikan.
 
 ## Prinsip
 
@@ -52,7 +52,7 @@ Starter ini kini memiliki pemilihan path GGUF lokal dan chat streaming melalui `
 
 **Domain:** entitas dan kontrak yang tidak terikat Flutter atau database. Kontrak yang mungkin diperlukan: `InferenceEngine`, `ModelRepository`, `ConversationRepository`, `FileImportService`.
 
-**Data/platform:** implementasi kontrak melalui SQLite, file lokal, downloader, Android Storage Access Framework (SAF), parser, dan adapter native.
+**Data/platform:** implementasi melalui SQLite untuk pesan/riwayat dan file picker Android untuk memilih model serta file Workspace.
 
 **Native inference:** load/unload, generasi streaming, pembatalan, dan pembersihan resource. Uji konsumsi RAM serta ABI pada perangkat nyata sebelum menetapkan model/context default.
 
@@ -101,7 +101,7 @@ Mulai dari format teks yang dibutuhkan (mis. TXT, Markdown, JSON, berkas kode). 
 
 Gunakan state eksplisit seperti idle/loading/ready/generating/cancelling/error. Tangani model rusak/tidak kompatibel, ruang penyimpanan kurang, pembatalan, dan lifecycle background. Hentikan subscription saat controller ditutup; lepaskan model saat pergantian/penutupan sesuai lifecycle native.
 
-SQLite menyimpan metadata model, percakapan, pesan, serta preferensi. File model disimpan sebagai file, bukan blob database. Siapkan migrasi skema sebelum rilis. Jelaskan backup, ekspor, dan penghapusan data.
+SQLite menyimpan percakapan dan pesan; schema v1 memiliki cascade delete. File model tidak disalin ke database. Backup dan ekspor belum tersedia.
 
 ## Keamanan, privasi, lisensi
 

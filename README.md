@@ -4,9 +4,9 @@ Flutter starter untuk aplikasi asisten AI lokal berbasis model GGUF. Tahap awal 
 
 ## Status saat ini
 
-Yang tersedia: theme dasar, navigasi, pemilihan file GGUF lokal, pemuatan/inference lokal melalui `llamadart`, dan chat multi-turn dengan token streaming.
+Yang tersedia: theme dasar, navigasi, pemilihan file GGUF lokal, pemuatan/inference lokal melalui `llamadart`, chat multi-turn streaming, serta riwayat SQLite yang dapat dicari/dibuka/dihapus.
 
-Workspace, riwayat persisten, pengunduhan katalog, analisis berkas, serta pengaturan inference lanjutan masih belum tersedia. Model tidak disertakan; pilih file `.gguf` dari tab Model. Pemilihan file memakai path lokal yang disediakan file picker dan perlu dipilih ulang setelah aplikasi dimulai ulang.
+Workspace dapat mengimpor dan membaca file teks/kode UTF-8 (maksimum 10 file, 1 MiB per file, 5 MiB total); file hanya dibaca dan tidak dijalankan. File Workspace hanya disimpan selama sesi aplikasi. Pengunduhan katalog, analisis otomatis, pratinjau HTML, Markdown chat, serta pengaturan inference lanjutan belum tersedia. Model tidak disertakan; pilih file `.gguf` dari tab Model. Pemilihan path model perlu dilakukan ulang setelah aplikasi dimulai ulang.
 
 ## Menyiapkan proyek Flutter
 

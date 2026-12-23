@@ -26,7 +26,10 @@ class _MainShellState extends State<MainShell> {
       ChatScreen(aiService: widget.aiService),
       ModelsScreen(aiService: widget.aiService),
       const WorkspaceScreen(),
-      const HistoryScreen(),
+      HistoryScreen(
+        aiService: widget.aiService,
+        onOpenConversation: () => setState(() => _selectedIndex = 0),
+      ),
       const SettingsScreen(),
     ];
   }
