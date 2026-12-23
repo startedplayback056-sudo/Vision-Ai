@@ -59,7 +59,7 @@ jobs:
           if len(indexes) != 1:
               raise SystemExit(f'Expected one file_picker compileSdk declaration, found {len(indexes)}')
           index = indexes[0]
-          patched, count = re.subn(r'(\bcompileSdk(?:Version)?\s*(?:=\s*)?)(?:34|flutter\.compileSdkVersion)\b', r'\g<1>36', lines[index], count=1)
+          patched, count = re.subn(r'(\bcompileSdk(?:Version)?\s*(?:=\s*)?)(?:34|36|flutter\.compileSdkVersion)\b', r'\g<1>36', lines[index], count=1)
           if count != 1:
               raise SystemExit(f'Unexpected file_picker compileSdk declaration: {lines[index]!r}')
           lines[index] = patched
