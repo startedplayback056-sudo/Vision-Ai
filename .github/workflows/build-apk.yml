@@ -54,11 +54,16 @@ jobs:
           if len(matches) != 1:
               raise SystemExit(f'Expected one file_picker Android Gradle file, found {len(matches)}')
           path = matches[0]
-          source = path.read_text()
-          patched, count = re.subn(r'(?m)^(\s*compileSdk\s+)34(\s*)$', r'\g<1>36\g<2>', source)
+          lines = path.read_text().splitlines(keepends=True)
+          indexes = [i for i, line in enumerate(lines) if re.search(r'^\s*compileSdk(?:Version)?\b', line)]
+          if len(indexes) != 1:
+              raise SystemExit(f'Expected one file_picker compileSdk declaration, found {len(indexes)}')
+          index = indexes[0]
+          patched, count = re.subn(r'(\bcompileSdk(?:Version)?\s*(?:=\s*)?)(?:34|flutter\.compileSdkVersion)\b', r'\g<1>36', lines[index], count=1)
           if count != 1:
-              raise SystemExit(f'Expected one compileSdk 34 in {path}, replaced {count}')
-          path.write_text(patched)
+              raise SystemExit(f'Unexpected file_picker compileSdk declaration: {lines[index]!r}')
+          lines[index] = patched
+          path.write_text(''.join(lines))
           print(f'Raised {path} to compileSdk 36')
           PY
 
