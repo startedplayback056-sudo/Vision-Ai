@@ -4,7 +4,7 @@
 
 Vision AI adalah aplikasi Flutter untuk menjalankan model bahasa GGUF secara lokal. Target awal Android ARM64. Chat, metadata model, dan riwayat berada di perangkat; internet hanya diperlukan bila pengguna memilih mengunduh model. Bobot model tidak dibundel ke APK.
 
-Starter ZIP saat ini terutama berisi kerangka UI dan spesifikasi. Runtime inference, pengelolaan model, database, analisis berkas, dan pratinjau kode belum diimplementasikan.
+Starter ini kini memiliki pemilihan path GGUF lokal dan chat streaming melalui `llamadart`. Riwayat persisten, database, analisis berkas, dan pratinjau kode belum diimplementasikan.
 
 ## Prinsip
 
@@ -35,9 +35,9 @@ Starter ZIP saat ini terutama berisi kerangka UI dan spesifikasi. Runtime infere
 └──────────────┬──────────┘  └─────────────────────────────────────┘
                │
 ┌──────────────▼────────────────────────────────────────────────────┐
-│ InferenceEngine contract                                           │
+│ LocalAiService / llamadart                                          │
 └──────────────┬────────────────────────────────────────────────────┘
-               │ FFI/platform channel (pilih setelah audit)
+               │ package native build hooks
 ┌──────────────▼────────────────────────────────────────────────────┐
 │ Android native adapter → llama.cpp → file GGUF                    │
 │ load/unload · stream token · cancel · resource cleanup             │
@@ -71,7 +71,7 @@ abstract interface class InferenceEngine {
 }
 ```
 
-Ini contoh kontrak, bukan kode yang sudah tersedia. Sesuaikan detail API setelah audit binding/runtime: Android ARM64, streaming, cancel, memory mapping, lisensi, dan pemeliharaan.
+Implementasi awal berada di `lib/data/inference/local_ai_service.dart`, memuat model GGUF lokal dengan CPU dan context 2048, lalu memakai `ChatSession` untuk streaming multi-turn. Ini belum menyambungkan stop/regenerate, persistensi percakapan, GPU offload, atau pengaturan context ke UI. Verifikasi RAM, file picker, dan performa pada perangkat Android ARM64 sebelum rilis.
 
 ## Alur fitur utama
 
@@ -115,4 +115,4 @@ SQLite menyimpan metadata model, percakapan, pesan, serta preferensi. File model
 
 [Uncensored-Local-AI-Multiplatform](https://github.com/techjarves/Uncensored-Local-AI-Multiplatform) memberi contoh produk Flutter dengan pengelolaan GGUF, inference lokal, riwayat, dan metrik. [all-uncensored-ai](https://github.com/51bodila/all-uncensored-ai) memberi inspirasi pencocokan model dengan kemampuan perangkat, pengaturan konteks, dan pengukuran performa. Keduanya adalah referensi, bukan jaminan kecocokan implementasi atau klaim.
 
-Sebelum implementasi, audit lisensi dan kompatibilitas repo, pilih binding/runtime llama.cpp yang terawat untuk Android ARM64, tetapkan versi Android minimum, pilih paket SQLite/file picker, dan benchmark di perangkat target. Local API server dan pemilihan model otomatis tidak dimasukkan ke scope awal.
+Sebelum rilis, audit lisensi model, tetapkan versi Android minimum, uji lifecycle model besar di perangkat target, lalu benchmark RAM dan kecepatan. Local API server dan pemilihan model otomatis tidak dimasukkan ke scope awal.

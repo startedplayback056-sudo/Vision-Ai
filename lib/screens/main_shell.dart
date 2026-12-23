@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/inference/local_ai_service.dart';
 import 'chat_screen.dart';
 import 'history_screen.dart';
 import 'models_screen.dart';
@@ -7,20 +8,28 @@ import 'settings_screen.dart';
 import 'workspace_screen.dart';
 
 class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+  const MainShell({required this.aiService, super.key});
+
+  final LocalAiService aiService;
 
   @override
   State<MainShell> createState() => _MainShellState();
 }
 
 class _MainShellState extends State<MainShell> {
-  static const _pages = <Widget>[
-    ChatScreen(),
-    ModelsScreen(),
-    WorkspaceScreen(),
-    HistoryScreen(),
-    SettingsScreen(),
-  ];
+  late final List<Widget> _pages;
+
+  @override
+  void initState() {
+    super.initState();
+    _pages = [
+      ChatScreen(aiService: widget.aiService),
+      ModelsScreen(aiService: widget.aiService),
+      const WorkspaceScreen(),
+      const HistoryScreen(),
+      const SettingsScreen(),
+    ];
+  }
 
   static const _destinations = <NavigationDestination>[
     NavigationDestination(icon: Icon(Icons.chat_bubble_outline), label: 'Chat'),
@@ -35,7 +44,9 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(child: _pages[_selectedIndex]),
+      body: SafeArea(
+        child: IndexedStack(index: _selectedIndex, children: _pages),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         destinations: _destinations,

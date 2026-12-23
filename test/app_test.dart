@@ -6,7 +6,7 @@ void main() {
     await tester.pumpWidget(const VisionAiApp());
 
     expect(find.text('Vision AI'), findsOneWidget);
-    expect(find.text('Pilih model lokal untuk mulai percakapan.'), findsOneWidget);
-    expect(find.text('Workspace'), findsOneWidget);
+    expect(find.text('Pilih dan muat model GGUF di tab Model untuk mulai chat.'), findsOneWidget);
+    expect(find.text('Workspace'), findsWidgets);
   });
 }

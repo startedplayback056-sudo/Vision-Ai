@@ -21,7 +21,7 @@ abstract final class AppTheme {
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: _surface,
-      indicatorColor: _iceBlue.withOpacity(0.18),
+      indicatorColor: _iceBlue.withValues(alpha: 0.18),
       labelTextStyle: const WidgetStatePropertyAll(
         TextStyle(fontSize: 12),
       ),

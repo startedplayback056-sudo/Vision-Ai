@@ -4,13 +4,13 @@ Flutter starter untuk aplikasi asisten AI lokal berbasis model GGUF. Tahap awal 
 
 ## Status saat ini
 
-Yang tersedia: theme dasar, navigasi ke Chat/Model/Workspace/Riwayat/Setelan, placeholder tiap fitur, serta dokumen spesifikasi dan arsitektur di `docs/`.
+Yang tersedia: theme dasar, navigasi, pemilihan file GGUF lokal, pemuatan/inference lokal melalui `llamadart`, dan chat multi-turn dengan token streaming.
 
-Belum tersedia: proyek platform Android hasil `flutter create`, integrasi `llama.cpp`, impor/unduh model, database, analisis berkas, dan inference. Scaffold ini bukan APK siap pakai.
+Workspace, riwayat persisten, pengunduhan katalog, analisis berkas, serta pengaturan inference lanjutan masih belum tersedia. Model tidak disertakan; pilih file `.gguf` dari tab Model. Pemilihan file memakai path lokal yang disediakan file picker dan perlu dipilih ulang setelah aplikasi dimulai ulang.
 
 ## Menyiapkan proyek Flutter
 
-Instal Flutter stable dan Android SDK/NDK. Karena Flutter SDK tidak tersedia di lingkungan pembentukan scaffold ini, buat berkas platform lokal menggunakan Flutter SDK:
+Instal Flutter stable (minimal Flutter 3.38.6 / Dart 3.10.7) dan Android SDK/NDK. Buat berkas platform Android menggunakan Flutter SDK:
 
 ```bash
 flutter create . --platforms=android
