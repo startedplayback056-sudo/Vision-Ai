@@ -113,7 +113,22 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Vision AI'),
+        title: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(
+                'assets/branding/vision_ai_logo.png',
+                width: 36,
+                height: 36,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text('Vision AI'),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Percakapan baru',

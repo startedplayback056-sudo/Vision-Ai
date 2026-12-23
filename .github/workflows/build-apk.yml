@@ -38,6 +38,9 @@ jobs:
       - name: Resolve packages
         run: flutter pub get
 
+      - name: Generate Android launcher icon
+        run: dart run flutter_launcher_icons
+
       - name: Set Android compile SDKs
         run: |
           sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
