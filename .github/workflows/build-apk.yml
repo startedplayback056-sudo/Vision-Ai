@@ -1,0 +1,84 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.6'
+          cache: true
+
+      - name: Generate Android platform files
+        run: flutter create --empty . --platforms=android --project-name vision_ai --org com.startedplayback.vision_ai --no-pub
+
+      - name: Install Android API 36
+        run: sdkmanager "platforms;android-36"
+
+      - name: Resolve packages
+        run: flutter pub get
+
+      - name: Generate Android launcher icon
+        run: dart run flutter_launcher_icons
+
+      - name: Set Android compile SDKs
+        run: |
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
+          grep -q 'compileSdk = 36' android/app/build.gradle.kts
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          matches = list((Path(os.environ['PUB_CACHE']) / 'hosted/pub.dev').glob('file_picker-*/android/build.gradle'))
+          if len(matches) != 1:
+              raise SystemExit(f'Expected one file_picker Android Gradle file, found {len(matches)}')
+          path = matches[0]
+          lines = path.read_text().splitlines(keepends=True)
+          indexes = [i for i, line in enumerate(lines) if re.search(r'^\s*compileSdk(?:Version)?\b', line)]
+          if len(indexes) != 1:
+              raise SystemExit(f'Expected one file_picker compileSdk declaration, found {len(indexes)}')
+          index = indexes[0]
+          patched, count = re.subn(r'(\bcompileSdk(?:Version)?\s*(?:=\s*)?)(?:34|36|flutter\.compileSdkVersion)\b', r'\g<1>36', lines[index], count=1)
+          if count != 1:
+              raise SystemExit(f'Unexpected file_picker compileSdk declaration: {lines[index]!r}')
+          lines[index] = patched
+          path.write_text(''.join(lines))
+          print(f'Raised {path} to compileSdk 36')
+          PY
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build ARM64 APK
+        run: flutter build apk --release --target-platform android-arm64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vision-ai-arm64-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
