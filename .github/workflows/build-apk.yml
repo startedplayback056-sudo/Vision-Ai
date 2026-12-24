@@ -32,6 +32,11 @@ jobs:
       - name: Generate Android platform files
         run: flutter create --empty . --platforms=android --project-name vision_ai --org com.startedplayback.vision_ai --no-pub
 
+      - name: Enable model downloads
+        run: |
+          sed -i '/<manifest /a\    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' android/app/src/main/AndroidManifest.xml
+
       - name: Install Android API 36
         run: sdkmanager "platforms;android-36"
 
